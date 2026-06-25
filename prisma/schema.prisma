@@ -1,0 +1,108 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Role {
+  id    String @id @default(cuid())
+  name  String @unique
+
+  users User[]
+}
+
+model User {
+  id       String @id @default(cuid())
+  name     String
+  email    String @unique
+  password String
+
+  roleId String
+  role   Role @relation(fields: [roleId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Unit {
+  id   String @id @default(cuid())
+  name String @unique
+
+  assets Asset[]
+}
+
+model Room {
+  id   String @id @default(cuid())
+  name String @unique
+
+  assets Asset[]
+}
+
+model Category {
+  id   String @id @default(cuid())
+  name String @unique
+
+  assets Asset[]
+}
+
+model Asset {
+  id          String @id @default(cuid())
+  code        String @unique
+  name        String
+  description String?
+
+  condition String
+  value     Float?
+  year      Int?
+
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  unitId String
+  unit   Unit @relation(fields: [unitId], references: [id])
+
+  roomId String
+  room   Room @relation(fields: [roomId], references: [id])
+
+  mutations    AssetMutation[]
+  maintenances Maintenance[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AssetMutation {
+  id String @id @default(cuid())
+
+  assetId String
+  asset   Asset @relation(fields: [assetId], references: [id])
+
+  fromRoom String
+  toRoom   String
+
+  note String?
+
+  mutationDate DateTime @default(now())
+}
+
+model Maintenance {
+  id String @id @default(cuid())
+
+  assetId String
+  asset   Asset @relation(fields: [assetId], references: [id])
+
+  description String
+  cost        Float?
+
+  status String
+
+  maintenanceDate DateTime @default(now())
+}
